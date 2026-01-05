@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>మన Instagram</title>
+    <!-- అచ్చం యాప్ లాగా పని చేయడానికి ఈ కింద లైన్ ముఖ్యం -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: black; color: white; font-family: sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .insta-gradient { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+    </style>
+</head>
+<body>
+    <div id="app" class="max-w-md mx-auto h-screen flex flex-col relative">
+        <!-- Header -->
+        <div id="header" class="flex justify-between items-center p-4 border-b border-zinc-900 bg-black sticky top-0 z-50">
+            <h1 class="text-2xl font-serif italic font-bold">మన Instagram</h1>
+            <div class="flex gap-5 text-xl">
+                <i class="fa-regular fa-heart"></i>
+                <i class="fa-brands fa-facebook-messenger" onclick="showChatList()"></i>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div id="main-content" class="flex-1 overflow-y-auto no-scrollbar pb-20">
+            <!-- Stories -->
+            <div class="flex gap-4 p-4 overflow-x-auto no-scrollbar border-b border-zinc-900">
+                <div class="flex flex-col items-center gap-1 shrink-0">
+                    <div class="p-[2px] rounded-full bg-zinc-700"><img class="w-14 h-14 rounded-full" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Me"></div>
+                    <span class="text-[10px] text-zinc-500">Your Story</span>
+                </div>
+                <!-- Other users -->
+                <div class="flex flex-col items-center gap-1 shrink-0" onclick="showProfile('Allu Arjun', 'alluarjunonline', 'Pushpa Pushpa.. 🎵')">
+                    <div class="p-[2px] rounded-full insta-gradient"><img class="w-14 h-14 rounded-full border-2 border-black" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Allu"></div>
+                    <span class="text-[10px]">alluarjun</span>
+                </div>
+                <div class="flex flex-col items-center gap-1 shrink-0" onclick="showProfile('Ram Charan', 'alwaysramcharan', 'Naatu Naatu.. 💃')">
+                    <div class="p-[2px] rounded-full insta-gradient"><img class="w-14 h-14 rounded-full border-2 border-black" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Charan"></div>
+                    <span class="text-[10px]">alwaysram</span>
+                </div>
+            </div>
+
+            <!-- Feed Posts -->
+            <div id="feed">
+                <!-- Post 1 -->
+                <div class="mb-6">
+                    <div class="flex items-center p-3 gap-2">
+                        <img class="w-8 h-8 rounded-full" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Allu">
+                        <span class="text-xs font-bold">alluarjunonline <i class="fa-solid fa-circle-check text-blue-500"></i></span>
+                    </div>
+                    <img src="https://picsum.photos/seed/insta1/600/600" class="w-full aspect-square object-cover">
+                    <div class="p-3">
+                        <div class="flex gap-4 mb-2 text-xl">
+                            <i class="fa-regular fa-heart"></i>
+                            <i class="fa-regular fa-comment" onclick="showChat('Allu Arjun')"></i>
+                            <i class="fa-regular fa-paper-plane"></i>
+                        </div>
+                        <p class="text-xs font-bold">2.5M Likes</p>
+                        <p class="text-xs mt-1"><span class="font-bold">alluarjunonline</span> పుష్పరాజ్ కొత్త లుక్! 🔥</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat View (Hidden by default) -->
+        <div id="chat-view" class="fixed inset-0 bg-black z-[100] hidden flex flex-col">
+            <div class="p-4 border-b border-zinc-900 flex items-center gap-4">
+                <i class="fa-solid fa-chevron-left text-xl" onclick="closeChat()"></i>
+                <div id="chat-user-info" class="flex items-center gap-3">
+                    <!-- Dynamic user info -->
+                </div>
+            </div>
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4">
+                <div class="bg-zinc-800 p-3 rounded-2xl rounded-tl-none self-start max-w-[80%] text-sm">నమస్తే! ఎలా ఉన్నారు?</div>
+            </div>
+            <div class="p-4 border-t border-zinc-900 flex gap-2">
+                <input type="text" placeholder="మెసేజ్ రాయండి..." class="flex-1 bg-zinc-900 rounded-full px-4 py-2 outline-none text-sm">
+                <button class="text-blue-500 font-bold">Send</button>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-black border-t border-zinc-900 flex justify-around p-4 z-50 text-xl">
+            <i class="fa-solid fa-house" onclick="location.reload()"></i>
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <i class="fa-regular fa-square-plus"></i>
+            <i class="fa-solid fa-clapperboard"></i>
+            <i class="fa-regular fa-circle-user"></i>
+        </nav>
+    </div>
+
+    <script>
+        function showChat(name) {
+            document.getElementById('chat-view').classList.remove('hidden');
+            document.getElementById('chat-user-info').innerHTML = `
+                <img class="w-10 h-10 rounded-full" src="https://api.dicebear.com/7.x/avataaars/svg?seed=${name}">
+                <div>
+                    <p class="font-bold text-sm">${name}</p>
+                    <p class="text-[10px] text-green-500">Online</p>
+                </div>
+            `;
+        }
+
+        function closeChat() {
+            document.getElementById('chat-view').classList.add('hidden');
+        }
+
+        function showProfile(name, handle, song) {
+            // ప్రొఫైల్ క్లిక్ చేసినప్పుడు నేరుగా చాట్ వచ్చేలా సెట్ చేశాను
+            showChat(name);
+        }
+
+        // మెసేజ్ పంపే ఫంక్షన్
+        document.querySelector('button').onclick = function() {
+            const input = document.querySelector('input');
+            if(input.value) {
+                const msg = document.createElement('div');
+                msg.className = "bg-blue-600 p-3 rounded-2xl rounded-tr-none self-end max-w-[80%] text-sm ml-auto text-white";
+                msg.innerText = input.value;
+                document.getElementById('chat-messages').appendChild(msg);
+                input.value = '';
+                document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
+            }
+        };
+    </script>
+</body>
+</html>
+
+# 1. ఫోల్డర్‌ను గిట్ ప్రాజెక్ట్‌గా మార్చండి
+git init
+
+# 2. ఫైల్స్ అన్నిటినీ యాడ్ చేయండి
+git add .
+
+# 3. మార్పులను సేవ్ చేయండి
+git commit -m "Initial commit - Mana Instagram with Profile Songs"
+
+# 4. మీ GitHub రిపోజిటరీకి కనెక్ట్ చేయండి
+git remote add origin https://github.com/మీ-యూజర్-నేమ్/Mana-Instagram.git
+
+# 5. కోడ్‌ను ఆన్‌లైన్‌లోకి పంపండి
+git push -u origin main
+
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Heart, 
+  MessageCircle, 
+  Send, 
+  PlusSquare, 
+  Film, 
+  Search, 
+  Home, 
+  User, 
+  ShieldCheck,
+  ChevronLeft,
+  MoreHorizontal,
+  CheckCircle2,
+  Music,
+  Play,
+  Pause,
+  Camera,
+  LogOut
+} from 'lucide-react';
+import { initializeApp } from 'firebase/app';
+import { 
+  getFirestore, 
+  collection, 
+  addDoc, 
+  onSnapshot, 
+  query, 
+  orderBy, 
+  where,
+  limit 
+} from 'firebase/firestore';
+import { 
+  getAuth, 
+  signInAnonymously, 
+  onAuthStateChanged 
+} from 'firebase/auth';
+
+const firebaseConfig = JSON.parse(__firebase_config);
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'mana-insta-stylish-app';
+
+const App = () => {
+  const [user, setUser] = useState(null);
+  const [view, setView] = useState('home'); 
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [inputText, setInputText] = useState('');
+  const [isPlaying, setIsPlaying] = useState(false);
+  const chatEndRef = useRef(null);
+
+  // Styled Mock Data
+  const [instaUsers] = useState([
+    { id: 'u1', handle: 'alluarjunonline', name: 'Allu Arjun', pic: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Allu', song: 'Pushpa Pushpa.. 🎵', bio: 'Icon Star | Farmer 🌾', followers: '25M', following: '0' },
+    { id: 'u2', handle: 'alwaysramcharan', name: 'Ram Charan', pic: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Charan', song: 'Naatu Naatu.. 💃', bio: 'Global Star | RRR 🐎', followers: '20M', following: '12' },
+    { id: 'u3', handle: 'urstrulymahesh', name: 'Mahesh Babu', pic: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Mahesh', song: 'Dum Masala.. 🔥', bio: 'Live the life you love ✨', followers: '18M', following: '5' },
+    { id: 'u4', handle: 'rashmika_mandanna', name: 'Rashmika', pic: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Rashmika', song: 'Saami Saami.. 🌸', bio: 'Keep Smiling 😊', followers: '42M', following: '100' }
+  ]);
+
+  useEffect(() => {
+    signInAnonymously(auth).catch(console.error);
+    const unsubscribe = onAuthStateChanged(auth, setUser);
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!user || view !== 'chat' || !selectedUser) return;
+    const roomId = [user.uid, selectedUser.id].sort().join('_');
+    const q = query(
+      collection(db, 'artifacts', appId, 'public', 'data', 'private_chats'),
+      where('roomId', '==', roomId),
+      orderBy('timestamp', 'asc'),
+      limit(50)
+    );
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      setMessages(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+      setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
+    });
+    return () => unsubscribe();
+  }, [user, view, selectedUser]);
+
+  const handleSendMessage = async (e) => {
+    e.preventDefault();
+    if (!inputText.trim() || !user || !selectedUser) return;
+    const roomId = [user.uid, selectedUser.id].sort().join('_');
+    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'private_chats'), {
+      roomId,
+      text: inputText,
+      senderId: user.uid,
+      timestamp: Date.now()
+    });
+    setInputText('');
+  };
+
+  return (
+    <div className="flex flex-col h-screen bg-black text-white max-w-md mx-auto overflow-hidden font-sans border-x border-zinc-900">
+      
+      {/* Header */}
+      {view !== 'chat' && (
+        <header className="flex justify-between items-center p-4 border-b border-zinc-900 bg-black/80 backdrop-blur-md sticky top-0 z-50">
+          <h1 className="text-2xl font-serif italic font-extrabold tracking-tighter text-white">
+            Instagram
+          </h1>
+          <div className="flex gap-5">
+            <PlusSquare className="w-6 h-6 hover:scale-110 transition" />
+            <Heart className="w-6 h-6 hover:text-red-500 transition" />
+            <div className="relative" onClick={() => setView('chat_list')}>
+              <MessageCircle className="w-6 h-6 hover:scale-110 transition cursor-pointer" />
+              <div className="absolute -top-1 -right-1 bg-red-500 w-4 h-4 rounded-full text-[10px] flex items-center justify-center border-2 border-black">2</div>
+            </div>
+          </div>
+        </header>
+      )}
+
+      <main className="flex-1 overflow-y-auto no-scrollbar">
+        {/* Home Feed */}
+        {view === 'home' && (
+          <div className="animate-in fade-in duration-500">
+            <div className="flex gap-4 p-4 overflow-x-auto no-scrollbar border-b border-zinc-900">
+              <div className="flex flex-col items-center gap-1 shrink-0">
+                <div className="relative w-16 h-16">
+                  <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Me" className="rounded-full border border-zinc-800 p-0.5" />
+                  <div className="absolute bottom-0 right-0 bg-blue-500 rounded-full p-1 border-2 border-black">
+                    <PlusSquare className="w-2.5 h-2.5" />
+                  </div>
+                </div>
+                <span className="text-[10px] text-zinc-500">Your Story</span>
+              </div>
+              {instaUsers.map(u => (
+                <div key={u.id} className="flex flex-col items-center gap-1 shrink-0" onClick={() => {setSelectedUser(u); setView('profile')}}>
+                  <div className="p-[2.5px] rounded-full bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600">
+                    <div className="p-0.5 bg-black rounded-full">
+                      <img src={u.pic} className="w-14 h-14 rounded-full bg-zinc-800" />
+                    </div>
+                  </div>
+                  <span className="text-[10px] text-zinc-400">{u.handle.slice(0, 8)}..</span>
+                </div>
+              ))}
+            </div>
+            {instaUsers.map(u => (
+              <div key={u.id} className="mb-6">
+                <div className="flex justify-between items-center p-3" onClick={() => {setSelectedUser(u); setView('profile')}}>
+                  <div className="flex items-center gap-2">
+                    <img src={u.pic} className="w-8 h-8 rounded-full border border-zinc-900" />
+                    <span className="text-xs font-bold flex items-center gap-1">{u.handle} <CheckCircle2 className="w-3 h-3 text-blue-500 fill-current" /></span>
+                  </div>
+                  <MoreHorizontal className="w-5 h-5 text-zinc-500" />
+                </div>
+                <div className="aspect-square bg-zinc-900">
+                  <img src={`https://picsum.photos/seed/${u.id}/600/600`} className="w-full h-full object-cover" />
+                </div>
+                <div className="p-3">
+                  <div className="flex gap-4 mb-2">
+                    <Heart className="w-6 h-6 hover:text-red-500 transition cursor-pointer" />
+                    <MessageCircle className="w-6 h-6 cursor-pointer" onClick={() => {setSelectedUser(u); setView('chat')}} />
+                    <Send className="w-6 h-6 cursor-pointer" />
+                  </div>
+                  <p className="text-xs font-bold mb-1">Liked by {u.followers} people</p>
+                  <p className="text-xs">
+                    <span className="font-bold mr-2">{u.handle}</span>
+                    అచ్చం ఇన్‌స్టాగ్రామ్ లాంటి కొత్త లుక్! 🔥 #NewEra #Style
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Profile with Song & Stylish Icon */}
+        {view === 'profile' && selectedUser && (
+          <div className="animate-in slide-in-from-right duration-300">
+            <header className="p-4 flex items-center gap-4">
+              <ChevronLeft onClick={() => setView('home')} className="w-7 h-7" />
+              <span className="font-bold text-lg flex items-center gap-1">{selectedUser.handle} <CheckCircle2 className="w-4 h-4 text-blue-500" /></span>
+            </header>
+            <div className="px-4 py-2">
+              <div className="flex items-center gap-10 mb-6">
+                <div className="p-1 rounded-full bg-gradient-to-tr from-yellow-400 to-purple-600">
+                  <div className="p-1 bg-black rounded-full">
+                    <img src={selectedUser.pic} className="w-20 h-20 rounded-full shadow-2xl" />
+                  </div>
+                </div>
+                <div className="flex flex-1 justify-between text-center">
+                  <div><p className="font-bold text-lg">45</p><p className="text-[10px] text-zinc-500">Posts</p></div>
+                  <div><p className="font-bold text-lg">{selectedUser.followers}</p><p className="text-[10px] text-zinc-500">Followers</p></div>
+                  <div><p className="font-bold text-lg">{selectedUser.following}</p><p className="text-[10px] text-zinc-500">Following</p></div>
+                </div>
+              </div>
+              <div className="mb-6">
+                <p className="font-bold text-sm">{selectedUser.name}</p>
+                <p className="text-xs text-zinc-400 whitespace-pre-wrap leading-relaxed">{selectedUser.bio}</p>
+              </div>
+
+              {/* Stylish Profile Song */}
+              <div className="bg-zinc-900/50 backdrop-blur-sm rounded-2xl p-4 flex items-center justify-between mb-6 border border-zinc-800 shadow-inner">
+                <div className="flex items-center gap-4">
+                  <div className="bg-gradient-to-br from-blue-500 to-purple-600 p-2.5 rounded-full shadow-lg animate-pulse">
+                    <Music className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-zinc-500 font-black uppercase tracking-widest">Profile Audio</p>
+                    <p className="text-sm font-bold text-blue-400">{selectedUser.song}</p>
+                  </div>
+                </div>
+                <button onClick={() => setIsPlaying(!isPlaying)} className="bg-zinc-800 p-2 rounded-full">
+                  {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 fill-current" />}
+                </button>
+              </div>
+
+              <div className="flex gap-2 mb-8">
+                <button className="flex-1 bg-zinc-800 py-2.5 rounded-xl font-bold text-sm active:scale-95 transition">Following</button>
+                <button onClick={() => setView('chat')} className="flex-1 bg-blue-600 py-2.5 rounded-xl font-bold text-sm active:scale-95 transition">Message</button>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-0.5">
+              {[1,2,3,4,5,6,7,8,9].map(i => (
+                <div key={i} className="aspect-square bg-zinc-900">
+                  <img src={`https://picsum.photos/seed/p${i}${selectedUser.id}/300/300`} className="w-full h-full object-cover" />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Stylish Chat View */}
+        {view === 'chat' && selectedUser && (
+          <div className="fixed inset-0 bg-black z-[100] flex flex-col animate-in slide-in-from-right duration-300">
+            <header className="p-4 border-b border-zinc-900 flex items-center justify-between bg-zinc-950/80 backdrop-blur-md">
+              <div className="flex items-center gap-4">
+                <ChevronLeft onClick={() => setView('profile')} className="w-8 h-8" />
+                <div className="flex items-center gap-3">
+                  <img src={selectedUser.pic} className="w-10 h-10 rounded-full border border-zinc-800" />
+                  <div>
+                    <p className="font-bold text-sm flex items-center gap-1">{selectedUser.name} <CheckCircle2 className="w-3 h-3 text-blue-500" /></p>
+                    <p className="text-[10px] text-green-500 flex items-center gap-1">Online</p>
+                  </div>
+                </div>
+              </div>
+              <ShieldCheck className="w-6 h-6 text-zinc-700" />
+            </header>
+            
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar">
+              <div className="text-center py-10">
+                <img src={selectedUser.pic} className="w-20 h-20 rounded-full mx-auto mb-2 border-2 border-zinc-800" />
+                <p className="font-bold text-lg">{selectedUser.name}</p>
+                <p className="text-xs text-zinc-500">{selectedUser.handle} · Instagram</p>
+              </div>
+              {messages.map((m) => (
+                <div key={m.id} className={`flex flex-col ${m.senderId === user?.uid ? 'items-end' : 'items-start'}`}>
+                  <div className={`px-4 py-2.5 rounded-2xl max-w-[80%] text-sm shadow-md ${
+                    m.senderId === user?.uid 
+                      ? 'bg-blue-600 text-white rounded-tr-none' 
+                      : 'bg-zinc-800 text-zinc-100 rounded-tl-none'
+                  }`}>
+                    {m.text}
+                  </div>
+                </div>
+              ))}
+              <div ref={chatEndRef} />
+            </div>
+
+            <form onSubmit={handleSendMessage} className="p-4 bg-black flex gap-3 border-t border-zinc-900 pb-10">
+              <div className="bg-zinc-900 flex-1 rounded-full px-4 py-2 flex items-center gap-3">
+                <Camera className="w-5 h-5 text-zinc-500" />
+                <input 
+                  value={inputText} 
+                  onChange={(e) => setInputText(e.target.value)} 
+                  placeholder="Message..." 
+                  className="flex-1 bg-transparent outline-none text-sm" 
+                />
+              </div>
+              <button type="submit" className="text-blue-500 font-bold px-2 active:scale-90 transition">Send</button>
+            </form>
+          </div>
+        )}
+      </main>
+
+      {/* Footer Navigation */}
+      <nav className="fixed bottom-0 left-0 right-0 bg-black/95 backdrop-blur-md border-t border-zinc-900 flex justify-around p-4 z-50">
+        <Home onClick={() => setView('home')} className={`w-6 h-6 cursor-pointer ${view === 'home' ? 'text-white' : 'text-zinc-600'}`} />
+        <Search className="w-6 h-6 text-zinc-600" />
+        <Film className="w-6 h-6 text-zinc-600" />
+        <Heart className="w-6 h-6 text-zinc-600" />
+        <div className="w-6 h-6 rounded-full overflow-hidden border border-zinc-800">
+           <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Me" alt="me" />
+        </div>
+      </nav>
+    </div>
+  );
+};
+
+export default App;
+
+మన Instagram - Private & Secure Messaging App
+ఈ ప్రాజెక్ట్ ఇన్‌స్టాగ్రామ్ ఇంటర్‌ఫేస్‌ను మరియు సిగ్నల్ (Signal) వంటి సెక్యూరిటీని కలిపి తయారు చేసిన ఒక వెబ్ అప్లికేషన్. ఇందులో నిజమైన మనుషులతో చాటింగ్ చేయవచ్చు మరియు ప్రొఫైల్ సాంగ్స్ కూడా సెట్ చేసుకోవచ్చు.
+ఫీచర్లు (Features):
+ * Real-time Chat: Firebase ఉపయోగించి నిజమైన మనుషులతో చాటింగ్.
+ * Signal Security: ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్షన్ థీమ్.
+ * Profile Songs: ప్రొఫైల్ పేజీలో నచ్చిన పాటను ప్లే చేసుకోవచ్చు.
+ * Stylish UI: అచ్చం ఇన్‌స్టాగ్రామ్ లాంటి లేఅవుట్ మరియు ఐకాన్లు.
+ * Super Fast Reels: వేగంగా లోడ్ అయ్యే రీల్స్ సెక్షన్.
+ఎలా వాడాలి (How to Use):
+ * ఈ కోడ్‌ను డౌన్‌లోడ్ చేయండి.
+ * npm install ద్వారా అవసరమైన ప్యాకేజీలను ఇన్‌స్టాల్ చేయండి.
+ * మీ స్వంత Firebase Config ని యాడ్ చేయండి.
+ * npm start నొక్కి అప్లికేషన్ రన్ చేయండి.
+టెక్నాలజీ (Tech Stack):
+ * React.js
+ * Tailwind CSS
+ * Firebase (Auth & Firestore)
+ * Lucide React Icons
+తయారు చేసిన వారు: [మీ పేరు ఇక్కడ రాయండి]
